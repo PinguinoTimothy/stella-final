@@ -114,7 +114,7 @@ Roles:
 - **`anon`** (jugadores con enlace, y cualquiera con la clave pública): lectura de las tablas públicas y de las columnas indicadas. Puede ejecutar `dm_read(pin)`, que es la única vía para leer la campaña completa desde el panel DM.
 - **`authenticated`** con `is_admin()` verdadero (UUID en `app_admins`): lectura y escritura completas. Es el modo `dev`.
 - **Panel DM**: no tiene sesión. Llama a `dm_read` con el PIN. `dm_read` comprueba el PIN con bcrypt (`pgcrypto`) y bloquea tras 5 fallos con penalización creciente. **El bloqueo es global**: cualquiera puede bloquear al DM durante hasta 16 horas con cinco PIN erróneos.
-- El PIN del DM tiene **4 dígitos** (lo fuerza `dm_set_pin`). Cualquier comentario que diga 6 dígitos está desfasado.
+- El PIN del DM tiene **6 dígitos**. `dm_set_pin` lo fuerza desde el 10/12 (migración `20261210_dm_set_pin_6_digitos.sql`); antes imponía 4 y no coincidía con el PIN real. La pantalla de entrada (`DmLoginView.vue`) también pide 6.
 
 Escritura: solo `apply_changes(expected, changes, full)`, una función atómica con control de revisión (`rev`). Devuelve error 409 si otro dispositivo guardó antes. Está como `SECURITY INVOKER`, así que aplican las políticas del administrador.
 
@@ -126,7 +126,7 @@ Escritura: solo `apply_changes(expected, changes, full)`, una función atómica 
   - Las políticas de `admin_state` y `party_state` usan `is_admin()`, no el email del token.
 - **Fase B, aplicada el 10/12 a las 10:15:** `anon` ya no tiene lectura de tabla sobre `items`. Solo puede leer las columnas de `VIEWER_ITEM_COLUMNS` (`src/lib/viewer.js`): sin `notes` ni `extra`. Comprobado con `set local role anon`. La vista de jugador nueva usa esa lista; la antigua falla hasta el despliegue.
 - **Aplicado el 10/12 (migración `20261210_party_state_sin_lectura_publica.sql`):** se quitó la política `todos pueden leer` y el SELECT de `anon` sobre `party_state`. La tabla tenía una fila con la campaña, que era legible con la clave pública; ya no lo es (comprobado con `set local role anon`: error 42501). Nada del código la lee.
-- **Decisión (10/12): se mantiene el bloqueo global del PIN y el riesgo queda aceptado.** Limitar por IP en la base de datos no sirve si el cliente puede falsear la cabecera de IP, y no se ha podido verificar que Supabase la sobrescriba. Las alternativas (pasar el panel DM por el Worker con `CF-Connecting-IP`, o relajar el bloqueo) se descartan por ahora. Riesgo: un PIN de 4 dígitos puede bloquearse a propósito durante horas; probar PINs está limitado por el bloqueo escalonado. Revisar si el DM pasa a ser público o la app crece.
+- **Decisión (10/12): se mantiene el bloqueo global del PIN y el riesgo queda aceptado.** Limitar por IP en la base de datos no sirve si el cliente puede falsear la cabecera de IP, y no se ha podido verificar que Supabase la sobrescriba. Las alternativas (pasar el panel DM por el Worker con `CF-Connecting-IP`, o relajar el bloqueo) se descartan por ahora. Riesgo: un PIN de 6 dígitos puede bloquearse a propósito durante horas; probar PINs está limitado por el bloqueo escalonado. Revisar si el DM pasa a ser público o la app crece.
 - **Pendiente:** activar la protección de contraseñas filtradas en Auth (está desactivada).
 - Las funciones `translate_take` (cupo de traducción por IP y global) y la función `translate` (Edge Function, con DeepL) ya tienen límites diarios. El Worker `/api/translate` solo hace de paso y no tiene autenticación; el abuso queda acotado por esos cupos.
 
@@ -206,7 +206,7 @@ En la rama `fix/auditoria-fase-2`:
 7. **Pruebas que faltan:** interfaz, navegación y verificación en navegador en móvil y escritorio. Pruebas de permisos a nivel de base de datos, por perfil, con `set local role`.
 8. **Prettier:** añadirlo a `devDependencies` (hoy se descarga con `npx`). `src/stores/sheets.test.js` no cumple el formato.
 9. **Rendimiento:** `loadForCast` descarga la lista de hechizos de una clase entera (hasta 20.000 filas) al abrir Lanzar. El bundle vendor pesa ~970 kB.
-10. **Ruido:** siete llamadas a `console`, y el comentario de `dmRead` en `src/lib/supabase.js` dice "código de 6 dígitos" cuando el PIN tiene 4.
+10. **Ruido:** siete llamadas a `console`.
 11. **Migraciones:** versionar en `migrations/` los objetos de §6 que existen en producción, para poder reconstruir la base.
 12. **Documentación desactualizada:** `README.md`, `DEPLOY.md` y `CLAUDE.md` (ver la lista de discrepancias en `CLAUDE.md`).
 13. **Fase 4 (UX):** tres interfaces diferenciadas (DM de escritorio, jugador y DEV en móvil), estados de carga y vacíos, confirmaciones y accesibilidad.
