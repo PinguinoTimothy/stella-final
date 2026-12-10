@@ -164,7 +164,7 @@ Flujo (`src/stores/cloud.js`):
    - base = `snap`, local = este dispositivo, remota = servidor.
    - Lo que solo cambió en un lado se conserva; los borrados no pisan ediciones; el historial se une por entrada.
    - Si ambos cambiaron el mismo campo, gana la copia local y el valor remoto se guarda en la copia de seguridad del dispositivo (`pf1e-local-backups`, máximo 3 entradas, con el campo `conflicts`).
-   - **Pendiente:** no hay pantalla para recuperar esa copia de seguridad.
+   - Las copias se ven y se restauran en More › Cloud save (`cloud.restoreBackup`).
 4. Sin sesión, todo se guarda solo en el dispositivo (`localStorage`).
 
 El modo `dm` no escribe nunca. Sondea `dm_read` cada 10 s con el PIN guardado en `sessionStorage`.
@@ -181,6 +181,10 @@ En la rama `fix/auditoria-fase-2`:
 - `35731a3` Corrección del mock de descarga en `sheets.test.js` (las cuatro pruebas que fallaban ahora pasan).
 - `e74cf08` La vista de jugador pide columnas explícitas de `items` (`viewer.js`, con prueba).
 - `a5bc58d` Migración de endurecimiento, fase A aplicada, fase B documentada.
+- `4a7f7e4` Documentación de traspaso (este fichero).
+- `008c829` Ediciones de efectos (objetivo, notas, ajustes, buff/debuff) pasan por el store y se pueden deshacer. El formulario manual comprueba duplicados (`hasActive`, en `lib/effects.js`).
+- `683c957` Ranking del buscador de hechizos en `lib/spellRank.js`, con pruebas.
+- `7b24154` Copias de seguridad de conflictos visibles y restaurables en More › Cloud save.
 
 ---
 
@@ -188,17 +192,14 @@ En la rama `fix/auditoria-fase-2`:
 
 1. **Fase B de la migración** (columnas de `items` para `anon`). Requiere desplegar el build de esta rama antes. Efecto: los jugadores dejan de ver las notas de los ítems.
 2. **Desplegar** esta rama (no lo he podido hacer desde el entorno de trabajo).
-3. **Pantalla de recuperación** de la copia de seguridad de conflictos.
-4. **Efectos:** `FxRow.vue` modifica `note`, `tg` y `kind` directamente, sin pasar por el store. Eso impide deshacerlo y rompe el contrato de `effects.js`. Mover esas acciones al store.
-5. **Formulario manual de efectos** (`FxForm` → `save()`) no comprueba duplicados. Solo lo hace `track()`.
-6. **Límite de intentos del PIN del DM por IP** en el Worker.
-7. **Política `todos pueden leer` de `party_state`:** decidir si se elimina.
-8. **Protección de contraseñas filtradas** en Auth: activar.
-9. **Pruebas que faltan:** el ranking del buscador y la lógica de duplicados no tienen pruebas propias. No hay pruebas de interfaz ni se ha probado en navegador en móvil y escritorio.
-10. **Prettier:** añadirlo a `devDependencies`. `src/stores/sheets.test.js` no cumple el formato.
-11. **Rendimiento:** `loadForCast` descarga la lista de hechizos de una clase entera (hasta 20.000 filas) al abrir Lanzar. El bundle vendor pesa ~970 kB.
-12. **Ruido:** siete llamadas a `console`, y el comentario de `dmRead` en `src/lib/supabase.js` dice "código de 6 dígitos" cuando el PIN tiene 4.
-13. **Migraciones:** versionar en `migrations/` los objetos de §6 que existen en producción, para poder reconstruir la base.
+3. **Límite de intentos del PIN del DM por IP** en el Worker.
+4. **Política `todos pueden leer` de `party_state`:** decidir si se elimina.
+5. **Protección de contraseñas filtradas** en Auth: activar.
+6. **Pruebas que faltan:** no hay pruebas de interfaz ni de los stores (`cloud.restoreBackup`, `effects.track`). Tampoco se ha probado en navegador en móvil y escritorio.
+7. **Prettier:** añadirlo a `devDependencies`. `src/stores/sheets.test.js` no cumple el formato.
+8. **Rendimiento:** `loadForCast` descarga la lista de hechizos de una clase entera (hasta 20.000 filas) al abrir Lanzar. El bundle vendor pesa ~970 kB.
+9. **Ruido:** siete llamadas a `console`, y el comentario de `dmRead` en `src/lib/supabase.js` dice "código de 6 dígitos" cuando el PIN tiene 4.
+10. **Migraciones:** versionar en `migrations/` los objetos de §6 que existen en producción, para poder reconstruir la base.
 
 ---
 
