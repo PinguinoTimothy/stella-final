@@ -3436,188 +3436,110 @@ h2 .n {
   }
 }
 
-/* ===== DM en escritorio: "Mesa de herramientas" =====
-   Una herramienta de trabajo para la mesa de juego: densa, sobria, legible con poca luz.
-   La paleta es la original de la app (decisión del responsable): este bloque solo cambia la forma.
-   Una sola familia tipográfica, cifras tabulares, radios de 6 px, sin decoración.
+/* ===== DM en escritorio: "Paneles elevados" =====
+   Paleta y tipografía de la app. Este bloque cambia la forma: superficies elevadas con sombra,
+   esquinas generosas y cada grupo de la lista dentro de su propio panel.
    Solo se aplica a body.dm-desk (modo DM, ≥900 px). Móvil, jugador y DEV no cambian. */
 @media (min-width: 900px) {
   body.dm-desk {
-    --combat-w: 400px;
-    --disp: var(--body);
-    --body: 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', sans-serif;
-    font-size: 15px;
-    line-height: 1.4;
-    color: var(--ink);
-    font-variant-numeric: tabular-nums;
+    --elev-radius: 16px;
+    --elev-radius-sm: 10px;
+    --elev-shadow: 0 12px 28px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.04);
   }
 
-  /* Titulares: misma familia, peso y tamaño; nada de decoración. */
-  body.dm-desk h1,
-  body.dm-desk h2,
-  body.dm-desk .pg {
-    font-family: var(--body);
-    font-weight: 700;
-    letter-spacing: 0;
-    transform: none;
-    color: var(--ink);
+  /* Superficies elevadas: paneles, resúmenes, diálogos y el panel de combate. */
+  body.dm-desk :is(.panel, .sum, .wal, .money-panel, .dlg, .mc-modal) {
+    border-radius: var(--elev-radius);
+    box-shadow: var(--elev-shadow);
   }
 
-  body.dm-desk .pg {
-    font-size: 22px;
-    margin: 0 0 4px;
-  }
-
-  /* Superficies planas con radio 6 px; el panel se separa por línea, no por sombra. */
-  body.dm-desk :is(.panel, .card, .sum, .dlg, .mc-modal, .combat-panel, .cat-row, .inv-glyph, .cp, .tag, .chip, .pill) {
-    border-radius: 6px;
-    box-shadow: none;
-  }
-
-  body.dm-desk :is(.panel, .card, .sum, .dlg) {
+  /* Cada categoría del inventario es un panel propio, con cabecera y filas dentro. */
+  body.dm-desk .inv-sec {
     background: var(--surface);
-    border: 1px solid var(--line);
+    border-radius: var(--elev-radius);
+    box-shadow: var(--elev-shadow);
+    overflow: hidden;
+    margin-bottom: 14px;
   }
 
-  /* Botones: planos, sin píldoras. */
-  body.dm-desk button,
-  body.dm-desk select,
-  body.dm-desk input {
-    border-radius: 6px;
+  body.dm-desk .inv-sec-h {
+    padding: 14px 16px 10px;
   }
 
-  body.dm-desk button:focus-visible,
-  body.dm-desk input:focus-visible,
-  body.dm-desk select:focus-visible {
-    outline: 2px solid var(--acc);
-    outline-offset: 2px;
+  body.dm-desk .inv-list {
+    padding: 0 16px;
   }
 
-  /* Navegación: columna con filete para la sección activa, sin píldoras. */
+  body.dm-desk .inv-row:last-child {
+    border-bottom: 0;
+  }
+
+  /* Controles: esquinas medianas y un relieve leve en lugar de cajas planas. */
+  body.dm-desk :is(button, select, input[type='search'], .items-tabs, .btn-like, .adv-act):not(.inv-sec-toggle):not(.chip) {
+    border-radius: var(--elev-radius-sm);
+  }
+
+  body.dm-desk .items-tabs {
+    padding: 4px;
+  }
+
+  body.dm-desk .items-tabs button {
+    border-radius: 8px;
+  }
+
+  body.dm-desk .chip {
+    border-radius: 999px;
+  }
+
+  /* Barra lateral: superficie elevada, con la sección activa resaltada por fondo y no por filete. */
   body.dm-desk .nav {
     background: var(--surface);
-    border-right: 1px solid var(--line);
+    box-shadow: var(--elev-shadow);
+    border-right: 0;
+    border-radius: 0 var(--elev-radius) var(--elev-radius) 0;
+  }
+
+  body.dm-desk .nav-in {
+    padding: 0 10px;
   }
 
   body.dm-desk .nav button {
-    font-size: 14px;
-    font-weight: 400;
-    color: var(--mute);
-    border-radius: 0;
+    border-radius: var(--elev-radius-sm);
   }
 
   body.dm-desk .nav button[aria-selected='true'] {
-    background: none;
-    color: var(--ink);
-    font-weight: 700;
-    box-shadow: inset 2px 0 0 var(--acc);
+    background: color-mix(in srgb, var(--acc) 16%, var(--raise));
+    box-shadow: none;
   }
 
-  body.dm-desk .nav button:hover {
-    color: var(--ink);
+  body.dm-desk .nav .ind {
+    display: none;
   }
 
-  /* Filas de inventario y bestiario: lista densa con líneas, números a la derecha. */
-  body.dm-desk .inv-row,
-  body.dm-desk .cat-row {
-    border-bottom: 1px solid var(--line);
+  /* Panel de combate: flotante dentro de la pantalla, no pegado al borde. */
+  body.dm-desk .combat-panel {
+    top: 12px;
+    right: 12px;
+    bottom: 12px;
+    width: calc(var(--combat-w, 400px) - 12px);
+    border-radius: var(--elev-radius);
+    box-shadow: var(--elev-shadow);
   }
 
-  body.dm-desk .inv-name,
-  body.dm-desk .ic-t {
-    font-size: 15px;
-    font-weight: 700;
-  }
-
-  body.dm-desk .inv-meta,
-  body.dm-desk .ic-m {
-    font-size: 13px;
-    color: var(--mute);
-  }
-
-  body.dm-desk .inv-value {
-    color: var(--ink);
-  }
-
-  /* Panel de combate: columna lateral real en vez de tapar el contenido (≥1200 px). */
   @media (min-width: 1200px) {
     body.dm-desk:has(.combat-panel:not(.hidden)) {
-      padding-right: var(--combat-w);
+      padding-right: var(--combat-w, 400px);
     }
   }
-}
 
-/* DM: el botón de búsqueda vive al pie de la barra lateral, no tapa los totales. */
-@media (min-width: 900px) {
+  /* Búsqueda de referencias: pastilla elevada al pie de la barra lateral. */
   body.dm-desk .ref-open,
   body.dm-desk.has-combat .ref-open {
     top: auto;
     right: auto;
     bottom: 16px;
     left: 16px;
-    border-radius: 6px;
-  }
-
-  /* Encabezados de categoría: texto neutro; el color de categoría queda solo en el filete de cada fila. */
-  body.dm-desk .inv-sec .inv-sec-h,
-  body.dm-desk .inv-sec .inv-sec-name {
-    color: var(--ink);
-  }
-
-  body.dm-desk .inv-sec .inv-sec-gp {
-    color: var(--mute);
-    font-weight: 400;
-  }
-}
-
-/* DM: titulares sin decoración, filtros en una fila, selectores planos, categorías en texto de tamaño normal. */
-@media (min-width: 900px) {
-  body.dm-desk .pg {
-    font-family: var(--body) !important;
-    font-size: 22px;
-    font-weight: 700;
-    font-style: normal !important;
-    font-variant: normal !important;
-    text-transform: none;
-    letter-spacing: 0;
-    color: var(--ink);
-  }
-
-  body.dm-desk .pg::before,
-  body.dm-desk .pg::after {
-    content: none !important;
-    display: none !important;
-  }
-
-  body.dm-desk .grid.g2 {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  body.dm-desk select,
-  body.dm-desk input[type='search'] {
-    min-height: 40px;
-    padding: 0 10px;
-    font: inherit;
-    color: var(--ink);
-    background: var(--raise);
-    border: 1px solid var(--line);
-  }
-
-  body.dm-desk .items-tabs,
-  body.dm-desk .items-tabs button,
-  body.dm-desk .chip,
-  body.dm-desk .btn-like,
-  body.dm-desk .adv-act {
-    border-radius: 6px;
-  }
-
-  body.dm-desk .wal-h {
-    color: var(--ink);
-  }
-
-  body.dm-desk .inv-sec .inv-sec-h,
-  body.dm-desk .inv-sec .inv-sec-name {
-    font-size: 15px;
-    font-weight: 600;
+    border-radius: 999px;
+    box-shadow: var(--elev-shadow);
   }
 }
