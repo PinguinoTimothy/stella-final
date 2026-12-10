@@ -1,6 +1,31 @@
 import { SB_ANON, fetchRev, fetchAll } from './supabase';
 import { fromRow, M_ITEM } from './mapping';
 
+// Columns of `items` that the public view may read. `notes` and `extra` stay private: the anonymous role only
+// has SELECT on these columns (see the migration in migrations/). Keep this list in sync with that grant.
+export const VIEWER_ITEM_COLUMNS = [
+  'id',
+  'position',
+  'owner',
+  'name',
+  'kind',
+  'qty',
+  'equipped',
+  'slot',
+  'charges',
+  'max_charges',
+  'daily',
+  'recovery',
+  'spell_name',
+  'cl',
+  'spell_level',
+  'catalog_id',
+  'price',
+  'weight',
+  'aura',
+  'icl',
+];
+
 export async function fetchLiveView(knownRevision = null) {
   const revision = await fetchRev(SB_ANON);
 
@@ -12,7 +37,7 @@ export async function fetchLiveView(knownRevision = null) {
   const [characters, wallets, items, effects, settings] = await Promise.all([
     fetchAll(SB_ANON, 'characters', 'select=*', 'name'),
     fetchAll(SB_ANON, 'wallets', 'select=*', 'owner'),
-    fetchAll(SB_ANON, 'items', 'select=*', 'id'),
+    fetchAll(SB_ANON, 'items', `select=${VIEWER_ITEM_COLUMNS.join(',')}`, 'id'),
     fetchAll(SB_ANON, 'effects', 'select=id,position,name,kind,target,targets,rem,tot,cl', 'id'),
     fetchAll(SB_ANON, 'settings', 'select=*', 'key'),
   ]);
