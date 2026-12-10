@@ -27,7 +27,7 @@ Es un proyecto de fan, no oficial. Los textos de reglas y los catálogos pueden 
 ## 2. Estado actual
 
 - **Rama principal:** `main`. Contiene la auditoría, las correcciones de la fase 2 y el endurecimiento de la base de datos (PR #21, fusionado el 10/12/2026 a las 09:33 UTC, merge commit `3a25f60`).
-- **Rama de trabajo actual:** `fix/fases-2-3`, desde `main`. Último commit: `7a6cf4b`. Contiene el cierre de los últimos pendientes de código de las fases 2 y 3. **Pendiente de abrir PR** a `main`.
+- **Rama de trabajo actual:** `fix/fases-2-3`, desde `main`. Último commit: `4090f3a` (muestra la cantidad de los objetos apilables en la vista de jugador). **Pendiente de push y de abrir PR** a `main`: el entorno de trabajo no tiene credenciales de GitHub.
 - **Despliegue:** pendiente. Hasta que se despliegue el build de `main`, la vista de jugador con la versión antigua no carga los ítems (la fase B ya está aplicada en producción).
 
 Estado por fases del plan original:
@@ -186,6 +186,7 @@ En la rama `fix/auditoria-fase-2`:
 - `21ea477` Pruebas de las acciones del store de efectos.
 - `7b24154` Copias de seguridad de conflictos visibles y restaurables en More › Cloud save.
 - `ba23772` El formulario de efectos no sobrescribe la duración, unidad ni tipo editados a mano.
+- `4090f3a` La vista de jugador muestra la cantidad de pociones, pergaminos y demás apilables (`InventoryRow.vue`, `ItemCard.vue`). Antes solo se veía en modo edición.
 - `7a6cf4b` Permisos por perfil centralizados en `src/lib/permissions.js`, con pruebas.
 - `4a7f7e4` Documentación de traspaso (este fichero).
 - `008c829` Ediciones de efectos (objetivo, notas, ajustes, buff/debuff) pasan por el store y se pueden deshacer. El formulario manual comprueba duplicados (`hasActive`, en `lib/effects.js`).
@@ -197,7 +198,7 @@ En la rama `fix/auditoria-fase-2`:
 ## 9. Pendientes, por prioridad
 
 1. **Desplegar `main`.** Sin esto, la vista de jugador antigua no carga los ítems. No se puede hacer desde el entorno de trabajo.
-2. **Abrir PR de `fix/fases-2-3` a `main`** y revisarlo.
+2. **Hacer push de `fix/fases-2-3` y abrir PR a `main`.** Desde el entorno de trabajo no hay credenciales de GitHub: hay que hacerlo desde una máquina con acceso al repo.
 3. **Límite de intentos del PIN del DM por IP** en el Worker. El bloqueo actual es global. Requiere elegir el almacén de contadores (tabla en Supabase o mecanismo del Worker).
 4. **Política `todos pueden leer` de `party_state`:** decidir si se elimina. Hoy está vacía, pero si se vuelve a poblar, la campaña entera es legible con la clave anónima.
 5. **Protección de contraseñas filtradas** en Auth: activar desde el panel de Supabase.
