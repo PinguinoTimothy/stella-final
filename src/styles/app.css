@@ -3435,3 +3435,211 @@ h2 .n {
     width: min(760px, 100%);
   }
 }
+
+/* ===== DM en escritorio: "Mesa de herramientas" =====
+   Una herramienta de trabajo para la mesa de juego: densa, sobria, legible con poca luz.
+   Paleta de cinco valores; el ámbar es el único acento y se reserva para lo activo.
+   Una sola familia tipográfica, cifras tabulares, radios de 6 px, sin decoración.
+   Solo se aplica a body.dm-desk (modo DM, ≥900 px). Móvil, jugador y DEV no cambian. */
+@media (min-width: 900px) {
+  body.dm-desk {
+    --bg: #0d1116;
+    --surface: #151b22;
+    --raise: #1c242d;
+    --line: #2b3541;
+    --ink: #e7ecf1;
+    --mute: #8e9aa8;
+    --spent: #3a4654;
+    --warn: #ef6b5e;
+    --gold: #e8b04b;
+    --combat-w: 400px;
+    --disp: var(--body);
+    --body: 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  body.dm-desk::before,
+  body.dm-desk::after {
+    display: none;
+  }
+
+  /* El acento del DM es siempre ámbar, sin importar la pestaña (las pestañas de jugador cambian el color). */
+  body.dm-desk #app,
+  body.dm-desk #app[data-t] {
+    --acc: #e8b04b;
+    --acc-ink: #1a1305;
+  }
+
+  /* Titulares: misma familia, peso y tamaño; nada de decoración. */
+  body.dm-desk h1,
+  body.dm-desk h2,
+  body.dm-desk .pg {
+    font-family: var(--body);
+    font-weight: 700;
+    letter-spacing: 0;
+    transform: none;
+    color: var(--ink);
+  }
+
+  body.dm-desk .pg {
+    font-size: 22px;
+    margin: 0 0 4px;
+  }
+
+  /* Superficies planas con radio 6 px; el panel se separa por línea, no por sombra. */
+  body.dm-desk :is(.panel, .card, .sum, .dlg, .mc-modal, .combat-panel, .cat-row, .inv-glyph, .cp, .tag, .chip, .pill) {
+    border-radius: 6px;
+    box-shadow: none;
+  }
+
+  body.dm-desk :is(.panel, .card, .sum, .dlg) {
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+
+  /* Botones: planos, sin píldoras. */
+  body.dm-desk button,
+  body.dm-desk select,
+  body.dm-desk input {
+    border-radius: 6px;
+  }
+
+  body.dm-desk button:focus-visible,
+  body.dm-desk input:focus-visible,
+  body.dm-desk select:focus-visible {
+    outline: 2px solid var(--acc);
+    outline-offset: 2px;
+  }
+
+  /* Navegación: columna con filete para la sección activa, sin píldoras. */
+  body.dm-desk .nav {
+    background: var(--surface);
+    border-right: 1px solid var(--line);
+  }
+
+  body.dm-desk .nav button {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--mute);
+    border-radius: 0;
+  }
+
+  body.dm-desk .nav button[aria-selected='true'] {
+    background: none;
+    color: var(--ink);
+    font-weight: 700;
+    box-shadow: inset 2px 0 0 var(--acc);
+  }
+
+  body.dm-desk .nav button:hover {
+    color: var(--ink);
+  }
+
+  /* Filas de inventario y bestiario: lista densa con líneas, números a la derecha. */
+  body.dm-desk .inv-row,
+  body.dm-desk .cat-row {
+    border-bottom: 1px solid var(--line);
+  }
+
+  body.dm-desk .inv-name,
+  body.dm-desk .ic-t {
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  body.dm-desk .inv-meta,
+  body.dm-desk .ic-m {
+    font-size: 13px;
+    color: var(--mute);
+  }
+
+  body.dm-desk .inv-value {
+    color: var(--ink);
+  }
+
+  /* Panel de combate: columna lateral real en vez de tapar el contenido (≥1200 px). */
+  @media (min-width: 1200px) {
+    body.dm-desk:has(.combat-panel:not(.hidden)) {
+      padding-right: var(--combat-w);
+    }
+  }
+}
+
+/* DM: el botón de búsqueda vive al pie de la barra lateral, no tapa los totales. */
+@media (min-width: 900px) {
+  body.dm-desk .ref-open,
+  body.dm-desk.has-combat .ref-open {
+    top: auto;
+    right: auto;
+    bottom: 16px;
+    left: 16px;
+    border-radius: 6px;
+  }
+
+  /* Encabezados de categoría: texto neutro; el color de categoría queda solo en el filete de cada fila. */
+  body.dm-desk .inv-sec .inv-sec-h,
+  body.dm-desk .inv-sec .inv-sec-name {
+    color: var(--ink);
+  }
+
+  body.dm-desk .inv-sec .inv-sec-gp {
+    color: var(--mute);
+    font-weight: 400;
+  }
+}
+
+/* DM: titulares sin decoración, filtros en una fila, selectores planos, categorías en texto de tamaño normal. */
+@media (min-width: 900px) {
+  body.dm-desk .pg {
+    font-family: var(--body) !important;
+    font-size: 22px;
+    font-weight: 700;
+    font-style: normal !important;
+    font-variant: normal !important;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--ink);
+  }
+
+  body.dm-desk .pg::before,
+  body.dm-desk .pg::after {
+    content: none !important;
+    display: none !important;
+  }
+
+  body.dm-desk .grid.g2 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  body.dm-desk select,
+  body.dm-desk input[type='search'] {
+    min-height: 40px;
+    padding: 0 10px;
+    font: inherit;
+    color: var(--ink);
+    background: var(--raise);
+    border: 1px solid var(--line);
+  }
+
+  body.dm-desk .items-tabs,
+  body.dm-desk .items-tabs button,
+  body.dm-desk .chip,
+  body.dm-desk .btn-like,
+  body.dm-desk .adv-act {
+    border-radius: 6px;
+  }
+
+  body.dm-desk .wal-h {
+    color: var(--ink);
+  }
+
+  body.dm-desk .inv-sec .inv-sec-h,
+  body.dm-desk .inv-sec .inv-sec-name {
+    font-size: 15px;
+    font-weight: 600;
+  }
+}

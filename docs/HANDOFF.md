@@ -37,7 +37,7 @@ Estado por fases del plan original:
 | 1. Auditoría | Hecha. El diagnóstico está en la conversación, no en el repo. Combate, Party, Inventario, Setup y Login se revisaron por encima. |
 | 2. Bugs | Casi cerrada. Hecho: buscador, duplicados, ediciones con deshacer, fusión de guardado, copias de seguridad restaurables, aviso en modo solo lectura, formulario que respeta lo editado a mano. Falta revisar a fondo formularios, selectores, modales y combate. |
 | 3. Arquitectura y permisos | Casi cerrada. Hecho: permisos centralizados en `src/lib/permissions.js`, fase A y fase B de la base de datos, política pública de `party_state` retirada (10/12). Decidido: límite de PIN por IP descartado, bloqueo global con riesgo aceptado. Falta: protección de contraseñas en Auth (la activa el responsable desde el panel de Supabase). |
-| 4. UX | No empezada. |
+| 4. UX | En curso. Hecho para el DM en escritorio (≥900 px, `?mode=dm`): tema "Mesa de herramientas" (bloque `body.dm-desk` en `src/styles/app.css`: paleta de cinco valores, acento ámbar, una sola familia tipográfica, radios de 6 px), navegación lateral, panel de combate como columna, sin controles de edición, confirmaciones con `app.ask`, aviso de solo lectura al cargar corregido. Pendiente: lista de bestiario (no verificada en pantalla), "Efectivo" aún con tono ámbar, textos mezclados en español e inglés, jugador y DEV. |
 | 5. Multiusuario | No empezada, por decisión: se mantiene el enlace público. |
 | 6. Testing | Parcial: 96 pruebas unitarias, lint y build. Faltan pruebas de interfaz y verificación en navegador, móvil y escritorio. |
 | 7. Documentación y entrega | Parcial: esta documentación y el PR #21 hechos. Faltan `README.md`, `DEPLOY.md` y `CLAUDE.md` corregidos. |
