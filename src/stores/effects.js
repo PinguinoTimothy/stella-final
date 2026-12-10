@@ -94,6 +94,13 @@ export const useEffects = defineStore('effects', () => {
     const d = spells.find(name),
       c = app.S.cl[ci],
       p = d && c ? parseDur(d.dur, c.cl || 1) : null;
+    // The same spell at the same caster level is already running: tracking it again would double it.
+    const lower = String(name).toLowerCase(),
+      cl = c ? c.cl || 1 : 1;
+    if (app.S.fx.some(e => String(e.n).toLowerCase() === lower && e.cl === cl && e.rem !== 0)) {
+      app.notify(name + ' ya está en Hechizos activos');
+      return { state: 'duplicate' };
+    }
     if (!p) {
       trackManual(name, ci, d);
       return { state: 'manual' };
