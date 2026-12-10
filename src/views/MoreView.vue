@@ -6,6 +6,16 @@ import { nextTick } from 'vue';
 const app = useAppStore();
 const cloud = useCloudStore();
 
+async function restore(index: number) {
+  const ok = await app.ask({
+    title: '¿Restaurar esta copia?',
+    msg: 'La copia actual de este dispositivo se guarda antes como copia de seguridad.',
+    ok: 'Restaurar',
+    danger: true,
+  });
+  if (ok) cloud.restoreBackup(index);
+}
+
 function openTab(
   tab:
     | 'party'
@@ -49,14 +59,34 @@ function openTab(
         </div>
 
         <p class="mute" style="margin: 0">
-          The server copy is always the one that counts. If another device saved in between, this device loads it and
-          keeps its unsaved changes in a local backup.
+          Si otro dispositivo guardó antes, tus cambios se fusionan con los del servidor. Si ambos cambiaron el mismo
+          campo, se conserva tu versión y el valor del servidor queda en las copias de seguridad de abajo.
         </p>
 
         <button class="cast" @click="cloud.sync()">Sync now</button>
 
         <button class="danger" @click="cloud.signOut()">Sign out</button>
       </template>
+
+      <details v-if="cloud.backups.length" class="fold" data-k="backups">
+        <summary>Copias de seguridad de este dispositivo ({{ cloud.backups.length }})</summary>
+        <div class="grid">
+          <p class="mute" style="margin: 0">
+            Se guardan antes de fusionar con el servidor y antes de restaurar. Se conservan las tres más recientes.
+          </p>
+          <div v-for="(b, i) in cloud.backups" :key="b.at + i" class="panel flat">
+            <div class="row">
+              <b>{{ new Date(b.at).toLocaleString() }}</b>
+            </div>
+            <p v-if="b.conflicts && b.conflicts.length" class="mute" style="margin: 0">
+              Valores del servidor que no se conservaron:
+              {{ b.conflicts.slice(0, 5).map(c => c.table + '.' + c.field).join(', ') }}
+              <span v-if="b.conflicts.length > 5">y {{ b.conflicts.length - 5 }} más</span>
+            </p>
+            <button class="cast" @click="restore(i)">Restaurar esta copia</button>
+          </div>
+        </div>
+      </details>
     </div>
   </details>
 

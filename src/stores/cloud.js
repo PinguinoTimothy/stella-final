@@ -114,8 +114,10 @@ export const useCloudStore = defineStore('cloud', () => {
     if (first) app.notify('Couldn’t save to the cloud. It will be retried.');
   }
 
-  // Unsynced edits on this device are never sent over the server copy. They are kept here, newest first.
-  // `conflicts` lists the server values that a merge did not keep (see lib/merge.js).
+  // Local copies kept on this device, newest first. Shown in More › Cloud save, where they can be restored.
+  const backups = ref(read(BACKUPS) || []);
+
+  // Keeps this device's copy before a merge or a restore. `conflicts` lists the server values a merge did not keep.
   function keepBackup(conflicts = []) {
     const list = read(BACKUPS) || [];
     list.unshift({
@@ -125,6 +127,17 @@ export const useCloudStore = defineStore('cloud', () => {
       conflicts,
     });
     write(BACKUPS, list.slice(0, 3));
+    backups.value = list.slice(0, 3);
+  }
+
+  /** Puts a backup back as this device's copy. The current copy is kept as a backup first, and the change is saved. */
+  function restoreBackup(index) {
+    const b = (read(BACKUPS) || [])[index];
+    if (!b) return false;
+    keepBackup();
+    app.replace(JSON.parse(JSON.stringify(b.S)), [...b.party]);
+    app.notify('Copia restaurada. Se guardará en la nube.');
+    return true;
   }
 
   function adopt(newRev, T) {
@@ -351,6 +364,8 @@ export const useCloudStore = defineStore('cloud', () => {
     state,
     status,
     dirty,
+    backups,
+    restoreBackup,
     getToken: token,
     signIn,
     signOut,
