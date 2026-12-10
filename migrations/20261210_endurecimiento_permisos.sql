@@ -39,10 +39,11 @@ create policy "solo admin edita" on public.party_state for update to authenticat
   using (public.is_admin()) with check (public.is_admin());
 
 -- ============================================================
--- FASE B (aplicar solo tras desplegar el build con VIEWER_ITEM_COLUMNS)
+-- FASE B (aplicada después del despliegue del build con VIEWER_ITEM_COLUMNS)
 -- ============================================================
 
--- revoke select on public.items from anon;
--- grant select (id, position, owner, name, kind, qty, equipped, slot, charges, max_charges,
---               daily, recovery, spell_name, cl, spell_level, catalog_id, price, weight, aura, icl)
---   on public.items to anon;
+-- anon ya no lee la tabla items: solo estas columnas (sin notes ni extra).
+revoke select on public.items from anon;
+grant select (id, position, owner, name, kind, qty, equipped, slot, charges, max_charges,
+              daily, recovery, spell_name, cl, spell_level, catalog_id, price, weight, aura, icl)
+  on public.items to anon;

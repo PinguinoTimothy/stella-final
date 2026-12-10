@@ -30,7 +30,7 @@ Es un proyecto de fan, no oficial. Los textos de reglas y los catálogos pueden 
 - Auditoría de la Fase 1 completada: diagnóstico priorizado en el historial de la conversación (no está en el repo).
 - Fase 2 (correcciones) en curso. Hecho: ver §8.
 - Fase 3 (arquitectura y permisos) parcialmente hecha: endurecimiento de la base de datos, fase A aplicada.
-- **Pendiente crítico:** fase B de la migración (restringir columnas de `items` para `anon`). Se aplica **después** de desplegar el build de esta rama, porque la vista de jugador antigua hace `select=*` sobre `items`.
+- **Pendiente crítico:** desplegar el build de esta rama. La fase B de la migración ya está aplicada en producción (desde el 10/12 a las 10:15), así que **la vista de jugador con la versión antigua no carga los ítems** hasta el despliegue.
 
 Verificación en la última revisión (rama `fix/auditoria-fase-2`, commit `a5bc58d`):
 
@@ -86,7 +86,7 @@ En la nube, cada entidad es una fila (`src/lib/mapping.js` tiene el contrato, co
 |---|---|---|---|
 | `characters` | `name` | Nombres de personajes y orden | Sí (todo) |
 | `wallets` | `owner` | Monedero: `''` = bote del grupo; otros = personajes | Solo el bote (`owner = ''`) |
-| `items` | `id` | Inventario. Tiene `owner`, `notes` y `extra` | Sí (todo; ver fase B) |
+| `items` | `id` | Inventario. Tiene `owner`, `notes` y `extra` | Solo columnas públicas (sin `notes` ni `extra`) |
 | `effects` | `id` | Efectos activos. `note` y `extra` privados | Solo columnas públicas |
 | `caster_classes` | `id` | Clases de lanzador | No |
 | `class_spells` | `id` | Hechizos preparados/conocidos por clase y nivel | No |
@@ -122,7 +122,7 @@ Escritura: solo `apply_changes(expected, changes, full)`, una función atómica 
   - `anon` no tiene `TRUNCATE`, `REFERENCES` ni `TRIGGER` sobre `party_state` ni `admin_state`.
   - `is_admin()` y `dm_set_pin()` no son ejecutables por `anon` ni `PUBLIC`. Solo por `authenticated`.
   - Las políticas de `admin_state` y `party_state` usan `is_admin()`, no el email del token.
-- **Fase B, pendiente:** revocar la lectura de tabla de `items` a `anon` y conceder solo las columnas de `VIEWER_ITEM_COLUMNS` (`src/lib/viewer.js`). Es decir, sin `notes` ni `extra`. Aplicar **solo después** de desplegar el build de esta rama.
+- **Fase B, aplicada el 10/12 a las 10:15:** `anon` ya no tiene lectura de tabla sobre `items`. Solo puede leer las columnas de `VIEWER_ITEM_COLUMNS` (`src/lib/viewer.js`): sin `notes` ni `extra`. Comprobado con `set local role anon`. La vista de jugador nueva usa esa lista; la antigua falla hasta el despliegue.
 - **Pendiente de decisión:** la política `todos pueden leer` de `party_state` (para `roles=public`) expone el blob completo de la campaña si la tabla vuelve a tener datos. Hoy está vacía y la función que la leía (`fetchPartyView`) no se usa.
 - **Pendiente:** limitar intentos del PIN por IP en el Worker (hoy el bloqueo es global).
 - **Pendiente:** activar la protección de contraseñas filtradas en Auth (está desactivada).
@@ -180,7 +180,7 @@ En la rama `fix/auditoria-fase-2`:
 - `737b37f` Duplicados de efectos bloqueados en `track()`. Aviso al intentar escribir en modo solo lectura (`effects.js`, `app.js`).
 - `35731a3` Corrección del mock de descarga en `sheets.test.js` (las cuatro pruebas que fallaban ahora pasan).
 - `e74cf08` La vista de jugador pide columnas explícitas de `items` (`viewer.js`, con prueba).
-- `a5bc58d` Migración de endurecimiento, fase A aplicada, fase B documentada.
+- `a5bc58d` Migración de endurecimiento: fase A y fase B en `migrations/`. La fase B se aplicó en producción el 10/12 a las 10:15, aprobada por el usuario.
 - `4a7f7e4` Documentación de traspaso (este fichero).
 - `008c829` Ediciones de efectos (objetivo, notas, ajustes, buff/debuff) pasan por el store y se pueden deshacer. El formulario manual comprueba duplicados (`hasActive`, en `lib/effects.js`).
 - `683c957` Ranking del buscador de hechizos en `lib/spellRank.js`, con pruebas.
@@ -190,8 +190,7 @@ En la rama `fix/auditoria-fase-2`:
 
 ## 9. Pendientes, por prioridad
 
-1. **Fase B de la migración** (columnas de `items` para `anon`). Requiere desplegar el build de esta rama antes. Efecto: los jugadores dejan de ver las notas de los ítems.
-2. **Desplegar** esta rama (no lo he podido hacer desde el entorno de trabajo).
+1. **Desplegar** esta rama. Hasta entonces la vista de jugador con la versión antigua no carga los ítems. Y los jugadores ya no ven las notas de los ítems en ninguna versión.
 3. **Límite de intentos del PIN del DM por IP** en el Worker.
 4. **Política `todos pueden leer` de `party_state`:** decidir si se elimina.
 5. **Protección de contraseñas filtradas** en Auth: activar.
