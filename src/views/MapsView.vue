@@ -7,6 +7,9 @@ import { openPdf } from '../lib/pdfRender';
 import { readBook, parseRooms } from '../lib/bookIndex';
 import { addMap, listMaps, removeMap, renameMap, updateMap, getFile } from '../lib/mapsDb';
 import { adventureKey, adventureName } from '../lib/adventures';
+import { useAppStore } from '../stores/app';
+
+const app = useAppStore();
 
 const parts = ref([]); // every stored PDF
 const opened = ref(null); // { title, book, map }
@@ -101,7 +104,13 @@ async function rename(a) {
 }
 
 async function remove(a) {
-  if (!window.confirm(`Delete "${a.name}" (book and map) from this device?`)) return;
+  const ok = await app.ask({
+    title: 'Delete adventure?',
+    msg: `"${a.name}" (book and map) will be deleted from this device.`,
+    ok: 'Delete',
+    danger: true,
+  });
+  if (!ok) return;
   for (const part of [a.book, a.map].filter(Boolean)) await removeMap(part.id);
   await refresh();
 }

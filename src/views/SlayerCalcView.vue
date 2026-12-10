@@ -6,6 +6,9 @@ import { readSheet } from '../lib/sheetFields';
 import { readFormFields } from '../lib/sheetPdf';
 import { calcWeapon, dcBonus, skillBonus, studiedTargetSlots } from '../lib/slayer';
 import { attackModes, deadlyAimStep } from '../lib/attacks';
+import { useAppStore } from '../stores/app';
+
+const app = useAppStore();
 
 const KEY = 'pf1e-slayer-sheet-v1';
 const EFFECTS_KEY = 'pf1e-slayer-effects-v1';
@@ -226,8 +229,14 @@ const dc = computed(() =>
 const kindLabel = kind => KINDS.find(k => k.value === kind)?.label || kind;
 const signed = n => (n >= 0 ? `+${n}` : `${n}`);
 
-function clear() {
-  if (window.confirm('Remove the saved sheet from this device?')) sheet.value = null;
+async function clear() {
+  const ok = await app.ask({
+    title: 'Remove saved sheet?',
+    msg: 'The saved sheet will be removed from this device.',
+    ok: 'Remove',
+    danger: true,
+  });
+  if (ok) sheet.value = null;
 }
 </script>
 
