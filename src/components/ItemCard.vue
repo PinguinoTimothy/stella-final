@@ -69,6 +69,7 @@ const glyph = computed(() => IGLYPH[it.value.k] || IGLYPH._);
         >
         <button data-write aria-label="Add one" @click="inv.adjustQty(it, 1)">+</button>
       </span>
+      <span v-else-if="stack" class="ic-c" aria-label="Quantity"><b>{{ qty }}</b></span>
     </div>
   </article>
 </template>

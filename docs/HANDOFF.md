@@ -27,7 +27,7 @@ Es un proyecto de fan, no oficial. Los textos de reglas y los catálogos pueden 
 ## 2. Estado actual
 
 - **Rama principal:** `main`. Contiene la auditoría, las correcciones de la fase 2 y el endurecimiento de la base de datos (PR #21, fusionado el 10/12/2026 a las 09:33 UTC, merge commit `3a25f60`).
-- **Rama de trabajo actual:** `fix/fases-2-3`, desde `main`. Último commit: `7a6cf4b`. Contiene el cierre de los últimos pendientes de código de las fases 2 y 3. **Pendiente de abrir PR** a `main`.
+- **Rama de trabajo actual:** `fix/fases-2-3`, desde `main`. Último commit: `4090f3a` (muestra la cantidad de los objetos apilables en la vista de jugador). **Pendiente de push y de abrir PR** a `main`: el entorno de trabajo no tiene credenciales de GitHub.
 - **Despliegue:** pendiente. Hasta que se despliegue el build de `main`, la vista de jugador con la versión antigua no carga los ítems (la fase B ya está aplicada en producción).
 
 Estado por fases del plan original:
@@ -36,7 +36,7 @@ Estado por fases del plan original:
 |---|---|
 | 1. Auditoría | Hecha. El diagnóstico está en la conversación, no en el repo. Combate, Party, Inventario, Setup y Login se revisaron por encima. |
 | 2. Bugs | Casi cerrada. Hecho: buscador, duplicados, ediciones con deshacer, fusión de guardado, copias de seguridad restaurables, aviso en modo solo lectura, formulario que respeta lo editado a mano. Falta revisar a fondo formularios, selectores, modales y combate. |
-| 3. Arquitectura y permisos | Casi cerrada. Hecho: permisos centralizados en `src/lib/permissions.js`, fase A y fase B de la base de datos. Faltan: límite de intentos del PIN por IP, política pública de `party_state`, protección de contraseñas en Auth. |
+| 3. Arquitectura y permisos | Casi cerrada. Hecho: permisos centralizados en `src/lib/permissions.js`, fase A y fase B de la base de datos, política pública de `party_state` retirada (10/12). Decidido: límite de PIN por IP descartado, bloqueo global con riesgo aceptado. Falta: protección de contraseñas en Auth (la activa el responsable desde el panel de Supabase). |
 | 4. UX | No empezada. |
 | 5. Multiusuario | No empezada, por decisión: se mantiene el enlace público. |
 | 6. Testing | Parcial: 96 pruebas unitarias, lint y build. Faltan pruebas de interfaz y verificación en navegador, móvil y escritorio. |
@@ -125,8 +125,8 @@ Escritura: solo `apply_changes(expected, changes, full)`, una función atómica 
   - `is_admin()` y `dm_set_pin()` no son ejecutables por `anon` ni `PUBLIC`. Solo por `authenticated`.
   - Las políticas de `admin_state` y `party_state` usan `is_admin()`, no el email del token.
 - **Fase B, aplicada el 10/12 a las 10:15:** `anon` ya no tiene lectura de tabla sobre `items`. Solo puede leer las columnas de `VIEWER_ITEM_COLUMNS` (`src/lib/viewer.js`): sin `notes` ni `extra`. Comprobado con `set local role anon`. La vista de jugador nueva usa esa lista; la antigua falla hasta el despliegue.
-- **Pendiente de decisión:** la política `todos pueden leer` de `party_state` (para `roles=public`) expone el blob completo de la campaña si la tabla vuelve a tener datos. Hoy está vacía y la función que la leía (`fetchPartyView`) no se usa.
-- **Pendiente:** limitar intentos del PIN por IP en el Worker (hoy el bloqueo es global).
+- **Aplicado el 10/12 (migración `20261210_party_state_sin_lectura_publica.sql`):** se quitó la política `todos pueden leer` y el SELECT de `anon` sobre `party_state`. La tabla tenía una fila con la campaña, que era legible con la clave pública; ya no lo es (comprobado con `set local role anon`: error 42501). Nada del código la lee.
+- **Decisión (10/12): se mantiene el bloqueo global del PIN y el riesgo queda aceptado.** Limitar por IP en la base de datos no sirve si el cliente puede falsear la cabecera de IP, y no se ha podido verificar que Supabase la sobrescriba. Las alternativas (pasar el panel DM por el Worker con `CF-Connecting-IP`, o relajar el bloqueo) se descartan por ahora. Riesgo: un PIN de 4 dígitos puede bloquearse a propósito durante horas; probar PINs está limitado por el bloqueo escalonado. Revisar si el DM pasa a ser público o la app crece.
 - **Pendiente:** activar la protección de contraseñas filtradas en Auth (está desactivada).
 - Las funciones `translate_take` (cupo de traducción por IP y global) y la función `translate` (Edge Function, con DeepL) ya tienen límites diarios. El Worker `/api/translate` solo hace de paso y no tiene autenticación; el abuso queda acotado por esos cupos.
 
@@ -186,6 +186,7 @@ En la rama `fix/auditoria-fase-2`:
 - `21ea477` Pruebas de las acciones del store de efectos.
 - `7b24154` Copias de seguridad de conflictos visibles y restaurables en More › Cloud save.
 - `ba23772` El formulario de efectos no sobrescribe la duración, unidad ni tipo editados a mano.
+- `4090f3a` La vista de jugador muestra la cantidad de pociones, pergaminos y demás apilables (`InventoryRow.vue`, `ItemCard.vue`). Antes solo se veía en modo edición.
 - `7a6cf4b` Permisos por perfil centralizados en `src/lib/permissions.js`, con pruebas.
 - `4a7f7e4` Documentación de traspaso (este fichero).
 - `008c829` Ediciones de efectos (objetivo, notas, ajustes, buff/debuff) pasan por el store y se pueden deshacer. El formulario manual comprueba duplicados (`hasActive`, en `lib/effects.js`).
@@ -197,9 +198,9 @@ En la rama `fix/auditoria-fase-2`:
 ## 9. Pendientes, por prioridad
 
 1. **Desplegar `main`.** Sin esto, la vista de jugador antigua no carga los ítems. No se puede hacer desde el entorno de trabajo.
-2. **Abrir PR de `fix/fases-2-3` a `main`** y revisarlo.
-3. **Límite de intentos del PIN del DM por IP** en el Worker. El bloqueo actual es global. Requiere elegir el almacén de contadores (tabla en Supabase o mecanismo del Worker).
-4. **Política `todos pueden leer` de `party_state`:** decidir si se elimina. Hoy está vacía, pero si se vuelve a poblar, la campaña entera es legible con la clave anónima.
+2. **Hacer push de `fix/fases-2-3` y abrir PR a `main`.** Desde el entorno de trabajo no hay credenciales de GitHub: hay que hacerlo desde una máquina con acceso al repo.
+3. ~~**Límite de intentos del PIN del DM por IP**~~ Decidido el 10/12: se mantiene el bloqueo global y el riesgo queda aceptado (ver §5).
+4. ~~**Política `todos pueden leer` de `party_state`**~~ Hecho el 10/12: política y SELECT de `anon` retirados. Ver §5.
 5. **Protección de contraseñas filtradas** en Auth: activar desde el panel de Supabase.
 6. **Revisión a fondo de la fase 2:** formularios, selectores, modales y el módulo de combate (`src/components/Combat/`, `src/stores/initiative.js`, `src/stores/monsterFights.js`).
 7. **Pruebas que faltan:** interfaz, navegación y verificación en navegador en móvil y escritorio. Pruebas de permisos a nivel de base de datos, por perfil, con `set local role`.

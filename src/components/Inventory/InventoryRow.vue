@@ -69,6 +69,7 @@ const value = computed(() => Math.round((Number(props.item.price) || 0) * qty.va
         >
         <button type="button" aria-label="Add one" @click="inv.adjustQty(item, 1)">+</button>
       </span>
+      <span v-else-if="stack" class="inv-count" aria-label="Quantity"><b>{{ qty }}</b></span>
     </div>
   </article>
 </template>
