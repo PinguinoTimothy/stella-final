@@ -42,10 +42,12 @@ export const useAppStore = defineStore('app', () => {
   // Local tools (combat, initiative) live in their own stores and keep working.
   const readOnly = mode.value !== 'dev';
   let lastDeny = 0;
+  // A blocked write must say so: otherwise the control looks like it worked and changed nothing.
   function deny() {
     const now = Date.now();
     if (now - lastDeny < 1500) return;
     lastDeny = now;
+    notify('Modo solo lectura: este cambio no se ha guardado.');
   }
   const guarded = new WeakMap();
   function guard(target) {

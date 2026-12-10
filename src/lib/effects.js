@@ -95,6 +95,18 @@ export const selfOf = d => (/^personal/i.test(d.rng || '') ? 'Self' : '');
 /** Width of the progress bar, 0–100. */
 export const fxPct = e => (e.rem === null ? 100 : Math.max(0, Math.min(100, (e.rem / (e.tot || e.rem || 1)) * 100)));
 
+/**
+ * Is an effect called `name` at caster level `cl` still running? Expired effects do not count.
+ * Used so that tracking or saving the same spell twice does not double it.
+ */
+export function hasActive(fx, name, cl) {
+  const n = String(name || '')
+    .trim()
+    .toLowerCase();
+  const level = cl || 1;
+  return fx.some(e => String(e.n || '').toLowerCase() === n && (e.cl || 1) === level && e.rem !== 0);
+}
+
 /** Does effect `e` affect character `name`? Matches the targets list or the free-text target. */
 export function fxHit(e, name) {
   const n = String(name).toLowerCase();

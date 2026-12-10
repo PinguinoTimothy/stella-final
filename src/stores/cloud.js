@@ -1,11 +1,13 @@
 // Cloud save: the whole state lives in Supabase tables (see schema.sql); the device keeps a copy as cache.
 // Flow: local change -> diff against the last synced snapshot -> one atomic RPC. A revision number detects
-// two devices saving over each other; the user then chooses which copy to keep.
+// two devices saving over each other; then both copies are merged automatically (lib/merge.js) and the result
+// is saved. Values that lose a same-field conflict are kept in this device's backup.
 import { defineStore } from 'pinia';
 import { computed, ref, watch } from 'vue';
 import { useAppStore } from './app';
 import * as sb from '../lib/supabase';
 import { buildRows, buildState, diff, fullChanges, snapOf } from '../lib/mapping';
+import { merge3, parseSnap, rowsToTables } from '../lib/merge';
 
 // Same keys as the single-file version, so both share the session and sync bookkeeping on one origin.
 const DM_PIN_KEY = 'stella-dm-pin-v1';
@@ -112,11 +114,30 @@ export const useCloudStore = defineStore('cloud', () => {
     if (first) app.notify('Couldn’t save to the cloud. It will be retried.');
   }
 
-  // Unsynced edits on this device are never sent over the server copy. They are kept here, newest first.
-  function keepBackup() {
+  // Local copies kept on this device, newest first. Shown in More › Cloud save, where they can be restored.
+  const backups = ref(read(BACKUPS) || []);
+
+  // Keeps this device's copy before a merge or a restore. `conflicts` lists the server values a merge did not keep.
+  function keepBackup(conflicts = []) {
     const list = read(BACKUPS) || [];
-    list.unshift({ at: new Date().toISOString(), S: JSON.parse(JSON.stringify(app.S)), party: [...app.party] });
+    list.unshift({
+      at: new Date().toISOString(),
+      S: JSON.parse(JSON.stringify(app.S)),
+      party: [...app.party],
+      conflicts,
+    });
     write(BACKUPS, list.slice(0, 3));
+    backups.value = list.slice(0, 3);
+  }
+
+  /** Puts a backup back as this device's copy. The current copy is kept as a backup first, and the change is saved. */
+  function restoreBackup(index) {
+    const b = (read(BACKUPS) || [])[index];
+    if (!b) return false;
+    keepBackup();
+    app.replace(JSON.parse(JSON.stringify(b.S)), [...b.party]);
+    app.notify('Copia restaurada. Se guardará en la nube.');
+    return true;
   }
 
   function adopt(newRev, T) {
@@ -181,8 +202,8 @@ export const useCloudStore = defineStore('cloud', () => {
       if (dirty.value) timer = setTimeout(() => push(false), 800); // edited while saving
     } catch (e) {
       if (e && e.conflict) {
-        // another device saved first: take the server copy
-        await syncFromServer().catch(fail);
+        // another device saved first: merge both copies and save the result
+        await mergeWithServer().catch(fail);
       } else {
         fail(e);
       }
@@ -218,7 +239,8 @@ export const useCloudStore = defineStore('cloud', () => {
         }
         return;
       }
-      // the server changed (another device or the DM tool): its copy wins
+      // the server changed (another device or the DM tool): merge with our unsynced edits, or take its copy
+      if (dirty.value) return await mergeWithServer();
       await syncFromServer();
     } catch (e) {
       fail(e);
@@ -231,6 +253,36 @@ export const useCloudStore = defineStore('cloud', () => {
       row = await sb.fetchRev(tok);
     if (!row) return;
     adopt(+row.rev, await sb.fetchState(tok));
+  }
+
+  // The server changed while this device has unsynced edits. Three-way merge: base = last synced copy,
+  // local = this device, remote = server. Then the merged result is saved with the server's revision.
+  async function mergeWithServer() {
+    const tok = await token(),
+      row = await sb.fetchRev(tok);
+    if (!row) return;
+    const T = await sb.fetchState(tok),
+      remote = buildState(T);
+    if (remote.mig) return adopt(+row.rev, T); // copy from before the single-wallet change: no merge
+    const remoteRows = buildRows(remote.s, remote.party);
+    const { rows: merged, conflicts } = merge3(parseSnap(snap), rows(), remoteRows);
+    if (conflicts.length) keepBackup(conflicts);
+    const next = buildState(rowsToTables(merged));
+    app.replace(next.s, next.party);
+    rev = +row.rev;
+    snap = snapOf(remoteRows);
+    saveSnap();
+    dirty.value = diff(rows(), snap).n > 0;
+    saveMeta();
+    if (conflicts.length)
+      app.notify(
+        'Cambios fusionados con el servidor. ' +
+          conflicts.length +
+          ' campo(s) con cambios distintos: se conserva tu versión. La original está en la copia de seguridad de este dispositivo.',
+      );
+    // push runs after the current save ends (busy is still set while we are inside push)
+    if (dirty.value) timer = setTimeout(() => push(false), 300);
+    else state.value = 'ok';
   }
 
   // DM: the database checks the code and returns the campaign. The device keeps the code to read again.
@@ -312,6 +364,8 @@ export const useCloudStore = defineStore('cloud', () => {
     state,
     status,
     dirty,
+    backups,
+    restoreBackup,
     getToken: token,
     signIn,
     signOut,

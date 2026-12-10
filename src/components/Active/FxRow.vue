@@ -52,9 +52,23 @@ const time = computed(() => (e.value.rem === null ? 'no limit' : expired.value ?
             </div>
           </div>
         </template>
-        <input v-else v-model="e.tg" data-write placeholder="Target" aria-label="Target" />
+        <input
+          v-else
+          :value="e.tg"
+          data-write
+          placeholder="Target"
+          aria-label="Target"
+          @change="fx.setTarget(e, $event.target.value)"
+        />
 
-        <textarea v-model="e.note" data-write rows="2" placeholder="Notes" aria-label="Notes" />
+        <textarea
+          :value="e.note"
+          data-write
+          rows="2"
+          placeholder="Notes"
+          aria-label="Notes"
+          @change="fx.setNote(e, $event.target.value)"
+        />
 
         <div v-if="e.rem !== null" class="row">
           <span>Adjust time (rounds)</span>

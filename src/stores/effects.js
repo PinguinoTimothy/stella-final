@@ -1,7 +1,7 @@
 // Everything you can DO to active effects. Components only call these actions.
 import { defineStore } from 'pinia';
 import { useAppStore } from './app';
-import { advance, fmtR, parseDur, RD, UN, selfOf, kindOf } from '../lib/effects';
+import { advance, fmtR, hasActive, parseDur, RD, UN, selfOf, kindOf } from '../lib/effects';
 import { uid } from '../lib/format';
 import { useSpells } from './spells';
 
@@ -38,16 +38,34 @@ export const useEffects = defineStore('effects', () => {
     app.S.fx = app.S.fx.filter(x => x.rem !== 0);
   }
 
+  // Every change from a component goes through an action, so it can be undone and the store contract holds.
   function adjust(e, d) {
     if (e.rem === null) return;
+    app.snapshot();
     e.rem = Math.max(0, e.rem + d);
     if (e.rem > (e.tot || 0)) e.tot = e.rem;
   }
   const toggleKind = e => {
+    app.snapshot();
     e.k = e.k === 'buff' ? 'debuff' : 'buff';
   };
+  function setTarget(e, value) {
+    const v = String(value || '').trim();
+    if (v === (e.tg || '')) return;
+    app.snapshot();
+    e.tg = v;
+  }
+  function setNote(e, value) {
+    const v = String(value || '').trim();
+    if (v === (e.note || '')) return;
+    app.snapshot();
+    e.note = v;
+  }
 
-  /** Saves the "new effect" form. `f` = { n, k, targets, tg, amount, unit, extended, cl, note }. Returns the effect or null. */
+  /**
+   * Saves the "new effect" form. `f` = { n, k, targets, tg, amount, unit, extended, cl, note }.
+   * Returns the effect, or null when the form is incomplete or the same spell is already running.
+   */
   function save(f) {
     const n = String(f.n || '').trim();
     if (!n) return null;
@@ -56,6 +74,10 @@ export const useEffects = defineStore('effects', () => {
       const a = +f.amount;
       if (!(a > 0)) return null;
       rem = Math.round(a * RD[f.unit] * (f.extended ? 2 : 1));
+    }
+    if (hasActive(app.S.fx, n, f.cl)) {
+      app.notify(n + ' ya está en Hechizos activos');
+      return null;
     }
     const targets = f.targets || [];
     app.snapshot();
@@ -94,6 +116,12 @@ export const useEffects = defineStore('effects', () => {
     const d = spells.find(name),
       c = app.S.cl[ci],
       p = d && c ? parseDur(d.dur, c.cl || 1) : null;
+    // The same spell at the same caster level is already running: tracking it again would double it.
+    const cl = c ? c.cl || 1 : 1;
+    if (hasActive(app.S.fx, name, cl)) {
+      app.notify(name + ' ya está en Hechizos activos');
+      return { state: 'duplicate' };
+    }
     if (!p) {
       trackManual(name, ci, d);
       return { state: 'manual' };
@@ -161,6 +189,8 @@ export const useEffects = defineStore('effects', () => {
     clearExpired,
     adjust,
     toggleKind,
+    setTarget,
+    setNote,
     save,
     track,
   };

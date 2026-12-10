@@ -20,6 +20,11 @@ function server() {
     if (!online) throw new TypeError('offline');
     const u = new URL(url), m = o.method || 'GET';
     if (u.pathname.includes('/auth/v1/token')) return R({ access_token: 'T', refresh_token: 'R', expires_in: 3600 });
+    // downloadPdf asks for a signed URL first (POST .../object/sign/...) and then GETs that URL
+    if (u.pathname.includes('/storage/v1/object/sign/character-sheets/')) {
+      const path = u.pathname.split('/character-sheets/')[1];
+      return R({ signedURL: `/object/character-sheets/${path}?token=t` });
+    }
     if (u.pathname.includes('/storage/v1/object/') && u.pathname.includes('/character-sheets/')) {
       const path = u.pathname.split('/character-sheets/')[1];
       if (m === 'POST') { files[path] = new Uint8Array(o.body); return R({}, 200); }
