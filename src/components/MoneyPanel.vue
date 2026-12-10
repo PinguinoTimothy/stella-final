@@ -18,15 +18,22 @@ const amounts = ref({
   cp: 0,
 });
 
-if (!app.S.money) {
-  app.S.money = {};
+// Read-only views (the DM, the player) must not write to the campaign: the coins are normalized
+// on read instead, so opening the panel never triggers the "read-only" notice.
+if (!props.readonly) {
+  if (!app.S.money) {
+    app.S.money = {};
+  }
+
+  for (const coin of coins) {
+    app.S.money[coin] = Math.max(0, Math.floor(Number(app.S.money[coin]) || 0));
+  }
 }
 
-for (const coin of coins) {
-  app.S.money[coin] = Math.max(0, Math.floor(Number(app.S.money[coin]) || 0));
-}
-
-const money = computed(() => app.S.money);
+const money = computed(() => {
+  if (!props.readonly) return app.S.money;
+  return Object.fromEntries(coins.map(coin => [coin, Math.max(0, Math.floor(Number(app.S.money?.[coin]) || 0))]));
+});
 
 const totalCp = computed(() => coins.reduce((total, coin) => total + money.value[coin] * coinValue[coin], 0));
 

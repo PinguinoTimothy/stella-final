@@ -136,7 +136,7 @@ onMounted(refresh);
     </p>
 
     <section v-if="!adventures.length && !busy" class="panel item-empty">
-      <p>Ningun aventura importada.</p>
+      <p>Ninguna aventura importada.</p>
       <p class="mute">
         Importa el libro y los mapas de una aventura juntos. Los archivos con el mismo nombre se unirán.
       </p>

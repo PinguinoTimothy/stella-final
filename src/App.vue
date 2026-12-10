@@ -102,7 +102,12 @@ const entry = computed(() => {
   return (app.viewer ? playerViews : editorViews)[app.ui.tab];
 });
 const view = computed(() => (Array.isArray(entry.value) ? entry.value[0] : entry.value));
-const viewProps = computed(() => (Array.isArray(entry.value) ? entry.value[1] : {}));
+// The DM reads the campaign and never writes it: the inventory and party views hide their edit controls.
+const viewProps = computed(() => {
+  const base = Array.isArray(entry.value) ? entry.value[1] : {};
+  const readOnlyView = view.value === ItemsView || view.value === PartyView;
+  return app.mode === 'dm' && readOnlyView ? { ...base, readonly: true } : base;
+});
 // In player mode an unknown tab falls back to its own name, as before.
 const title = computed(() => titles[app.ui.tab] || (app.viewer ? app.ui.tab : ''));
 </script>
