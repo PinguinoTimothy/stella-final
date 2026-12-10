@@ -3438,40 +3438,18 @@ h2 .n {
 
 /* ===== DM en escritorio: "Mesa de herramientas" =====
    Una herramienta de trabajo para la mesa de juego: densa, sobria, legible con poca luz.
-   Paleta de cinco valores; el ámbar es el único acento y se reserva para lo activo.
+   La paleta es la original de la app (decisión del responsable): este bloque solo cambia la forma.
    Una sola familia tipográfica, cifras tabulares, radios de 6 px, sin decoración.
    Solo se aplica a body.dm-desk (modo DM, ≥900 px). Móvil, jugador y DEV no cambian. */
 @media (min-width: 900px) {
   body.dm-desk {
-    --bg: #0d1116;
-    --surface: #151b22;
-    --raise: #1c242d;
-    --line: #2b3541;
-    --ink: #e7ecf1;
-    --mute: #8e9aa8;
-    --spent: #3a4654;
-    --warn: #ef6b5e;
-    --gold: #e8b04b;
     --combat-w: 400px;
     --disp: var(--body);
     --body: 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', sans-serif;
-    background: var(--bg);
     font-size: 15px;
     line-height: 1.4;
     color: var(--ink);
     font-variant-numeric: tabular-nums;
-  }
-
-  body.dm-desk::before,
-  body.dm-desk::after {
-    display: none;
-  }
-
-  /* El acento del DM es siempre ámbar, sin importar la pestaña (las pestañas de jugador cambian el color). */
-  body.dm-desk #app,
-  body.dm-desk #app[data-t] {
-    --acc: #e8b04b;
-    --acc-ink: #1a1305;
   }
 
   /* Titulares: misma familia, peso y tamaño; nada de decoración. */
