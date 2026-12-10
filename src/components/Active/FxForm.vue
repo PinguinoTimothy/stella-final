@@ -108,8 +108,8 @@ function submit() {
   }
 
   const k = app.S.cl[f.ci];
-  fx.save({ ...f, cl: k ? k.cl || 1 : 1 });
-  emit('done');
+  // The form stays open when the effect was not saved (for example, the same spell is already running).
+  if (fx.save({ ...f, cl: k ? k.cl || 1 : 1 })) emit('done');
 }
 </script>
 
