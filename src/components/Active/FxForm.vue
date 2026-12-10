@@ -42,7 +42,10 @@ const finder = useSpellSearch();
 const picked = ref(props.prefill ? props.prefill.n : null);
 const pickedSpell = ref(null);
 const suggestions = computed(() => (picked.value ? [] : finder.results.value));
-const showNoMatch = computed(() => !picked.value && finder.done.value && !finder.results.value.length);
+const showNoMatch = computed(
+  () => !picked.value && finder.done.value && !finder.error.value && !finder.results.value.length,
+);
+const showSearchError = computed(() => !picked.value && finder.error.value);
 const targetOptions = computed(() => [
   { v: 'Enemy', l: 'Enemigos', foe: true },
   ...app.party.map(n => ({ v: n, l: n })),
@@ -117,6 +120,9 @@ function submit() {
     <div>
       <SpellSuggestions :items="suggestions" meta="duration" @pick="fill" />
       <p v-if="showNoMatch" class="mute">No matching spells found.</p>
+      <p v-if="showSearchError" class="mute" role="alert">
+        No se pudo buscar en el catálogo. Comprueba la conexión e inténtalo de nuevo.
+      </p>
     </div>
 
     <div class="grid g2">

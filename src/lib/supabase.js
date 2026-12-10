@@ -126,6 +126,8 @@ export async function fetchSpellCatalogPage({
   level = '',
   rating = '',
   domains = [],
+  // Columns the text search looks in. Default: every text column. Pass ['name'] for a name-only search.
+  searchFields = ['name', 'school', 'descr', 'lv', 'tag', 'tg', 'area', 'eff', 'comp', 'src'],
 } = {}) {
   const params = new URLSearchParams({
     select: '*',
@@ -148,9 +150,7 @@ export async function fetchSpellCatalogPage({
   const search = safe(query);
 
   if (search) {
-    const fields = ['name', 'school', 'descr', 'lv', 'tag', 'tg', 'area', 'eff', 'comp', 'src'];
-
-    conditions.push(`or(${fields.map(field => `${field}.ilike.*${search}*`).join(',')})`);
+    conditions.push(`or(${searchFields.map(field => `${field}.ilike.*${search}*`).join(',')})`);
   }
 
   const aliases = classAliases.map(safe).filter(Boolean);
