@@ -3,6 +3,7 @@
 import { defineStore } from 'pinia';
 import { computed, reactive, ref, watch } from 'vue';
 import { fetchLiveView } from '../lib/viewer';
+import { can } from '../lib/permissions';
 
 export const KEY = 'pf1e-spells-v2';
 export const PARTY_KEY = 'pf1e-party-v1';
@@ -40,7 +41,7 @@ export const useAppStore = defineStore('app', () => {
   // Read-only modes (dm, player): the campaign can be read but not changed, from any screen.
   // Every change goes through app.S or app.party, so refusing them here covers all screens.
   // Local tools (combat, initiative) live in their own stores and keep working.
-  const readOnly = mode.value !== 'dev';
+  const readOnly = !can(mode.value, 'writeCampaign');
   let lastDeny = 0;
   // A blocked write must say so: otherwise the control looks like it worked and changed nothing.
   function deny() {

@@ -24,21 +24,23 @@ Es un proyecto de fan, no oficial. Los textos de reglas y los catálogos pueden 
 
 ---
 
-## 2. Estado actual (diciembre 2026)
+## 2. Estado actual
 
-- Rama de trabajo: `fix/auditoria-fase-2`, pendiente de fusionar en `main`. Base: `120997c`.
-- Auditoría de la Fase 1 completada: diagnóstico priorizado en el historial de la conversación (no está en el repo).
-- Fase 2 (correcciones) en curso. Hecho: ver §8.
-- Fase 3 (arquitectura y permisos) parcialmente hecha: endurecimiento de la base de datos, fase A aplicada.
-- **Pendiente crítico:** desplegar el build de esta rama. La fase B de la migración ya está aplicada en producción (desde el 10/12 a las 10:15), así que **la vista de jugador con la versión antigua no carga los ítems** hasta el despliegue.
+- **Rama principal:** `main`. Contiene la auditoría, las correcciones de la fase 2 y el endurecimiento de la base de datos (PR #21, fusionado el 10/12/2026 a las 09:33 UTC, merge commit `3a25f60`).
+- **Rama de trabajo actual:** `fix/fases-2-3`, desde `main`. Último commit: `7a6cf4b`. Contiene el cierre de los últimos pendientes de código de las fases 2 y 3. **Pendiente de abrir PR** a `main`.
+- **Despliegue:** pendiente. Hasta que se despliegue el build de `main`, la vista de jugador con la versión antigua no carga los ítems (la fase B ya está aplicada en producción).
 
-Verificación en la última revisión (rama `fix/auditoria-fase-2`, commit `a5bc58d`):
+Estado por fases del plan original:
 
-| Comprobación | Resultado |
+| Fase | Estado |
 |---|---|
-| `npx vitest run` | 74 pruebas, todas pasan |
-| `npx eslint .` | Sin errores |
-| `npx vite build` | Correcto. Aviso de chunk vendor de ~970 kB (ya conocido) |
+| 1. Auditoría | Hecha. El diagnóstico está en la conversación, no en el repo. Combate, Party, Inventario, Setup y Login se revisaron por encima. |
+| 2. Bugs | Casi cerrada. Hecho: buscador, duplicados, ediciones con deshacer, fusión de guardado, copias de seguridad restaurables, aviso en modo solo lectura, formulario que respeta lo editado a mano. Falta revisar a fondo formularios, selectores, modales y combate. |
+| 3. Arquitectura y permisos | Casi cerrada. Hecho: permisos centralizados en `src/lib/permissions.js`, fase A y fase B de la base de datos. Faltan: límite de intentos del PIN por IP, política pública de `party_state`, protección de contraseñas en Auth. |
+| 4. UX | No empezada. |
+| 5. Multiusuario | No empezada, por decisión: se mantiene el enlace público. |
+| 6. Testing | Parcial: 96 pruebas unitarias, lint y build. Faltan pruebas de interfaz y verificación en navegador, móvil y escritorio. |
+| 7. Documentación y entrega | Parcial: esta documentación y el PR #21 hechos. Faltan `README.md`, `DEPLOY.md` y `CLAUDE.md` corregidos. |
 
 ---
 
@@ -181,6 +183,10 @@ En la rama `fix/auditoria-fase-2`:
 - `35731a3` Corrección del mock de descarga en `sheets.test.js` (las cuatro pruebas que fallaban ahora pasan).
 - `e74cf08` La vista de jugador pide columnas explícitas de `items` (`viewer.js`, con prueba).
 - `a5bc58d` Migración de endurecimiento: fase A y fase B en `migrations/`. La fase B se aplicó en producción el 10/12 a las 10:15, aprobada por el usuario.
+- `21ea477` Pruebas de las acciones del store de efectos.
+- `7b24154` Copias de seguridad de conflictos visibles y restaurables en More › Cloud save.
+- `ba23772` El formulario de efectos no sobrescribe la duración, unidad ni tipo editados a mano.
+- `7a6cf4b` Permisos por perfil centralizados en `src/lib/permissions.js`, con pruebas.
 - `4a7f7e4` Documentación de traspaso (este fichero).
 - `008c829` Ediciones de efectos (objetivo, notas, ajustes, buff/debuff) pasan por el store y se pueden deshacer. El formulario manual comprueba duplicados (`hasActive`, en `lib/effects.js`).
 - `683c957` Ranking del buscador de hechizos en `lib/spellRank.js`, con pruebas.
@@ -190,15 +196,20 @@ En la rama `fix/auditoria-fase-2`:
 
 ## 9. Pendientes, por prioridad
 
-1. **Desplegar** esta rama. Hasta entonces la vista de jugador con la versión antigua no carga los ítems. Y los jugadores ya no ven las notas de los ítems en ninguna versión.
-3. **Límite de intentos del PIN del DM por IP** en el Worker.
-4. **Política `todos pueden leer` de `party_state`:** decidir si se elimina.
-5. **Protección de contraseñas filtradas** en Auth: activar.
-6. **Pruebas que faltan:** no hay pruebas de interfaz ni de los stores (`cloud.restoreBackup`, `effects.track`). Tampoco se ha probado en navegador en móvil y escritorio.
-7. **Prettier:** añadirlo a `devDependencies`. `src/stores/sheets.test.js` no cumple el formato.
-8. **Rendimiento:** `loadForCast` descarga la lista de hechizos de una clase entera (hasta 20.000 filas) al abrir Lanzar. El bundle vendor pesa ~970 kB.
-9. **Ruido:** siete llamadas a `console`, y el comentario de `dmRead` en `src/lib/supabase.js` dice "código de 6 dígitos" cuando el PIN tiene 4.
-10. **Migraciones:** versionar en `migrations/` los objetos de §6 que existen en producción, para poder reconstruir la base.
+1. **Desplegar `main`.** Sin esto, la vista de jugador antigua no carga los ítems. No se puede hacer desde el entorno de trabajo.
+2. **Abrir PR de `fix/fases-2-3` a `main`** y revisarlo.
+3. **Límite de intentos del PIN del DM por IP** en el Worker. El bloqueo actual es global. Requiere elegir el almacén de contadores (tabla en Supabase o mecanismo del Worker).
+4. **Política `todos pueden leer` de `party_state`:** decidir si se elimina. Hoy está vacía, pero si se vuelve a poblar, la campaña entera es legible con la clave anónima.
+5. **Protección de contraseñas filtradas** en Auth: activar desde el panel de Supabase.
+6. **Revisión a fondo de la fase 2:** formularios, selectores, modales y el módulo de combate (`src/components/Combat/`, `src/stores/initiative.js`, `src/stores/monsterFights.js`).
+7. **Pruebas que faltan:** interfaz, navegación y verificación en navegador en móvil y escritorio. Pruebas de permisos a nivel de base de datos, por perfil, con `set local role`.
+8. **Prettier:** añadirlo a `devDependencies` (hoy se descarga con `npx`). `src/stores/sheets.test.js` no cumple el formato.
+9. **Rendimiento:** `loadForCast` descarga la lista de hechizos de una clase entera (hasta 20.000 filas) al abrir Lanzar. El bundle vendor pesa ~970 kB.
+10. **Ruido:** siete llamadas a `console`, y el comentario de `dmRead` en `src/lib/supabase.js` dice "código de 6 dígitos" cuando el PIN tiene 4.
+11. **Migraciones:** versionar en `migrations/` los objetos de §6 que existen en producción, para poder reconstruir la base.
+12. **Documentación desactualizada:** `README.md`, `DEPLOY.md` y `CLAUDE.md` (ver la lista de discrepancias en `CLAUDE.md`).
+13. **Fase 4 (UX):** tres interfaces diferenciadas (DM de escritorio, jugador y DEV en móvil), estados de carga y vacíos, confirmaciones y accesibilidad.
+14. **Fase 5 (multiusuario):** cuentas por jugador, personajes asociados y campañas separadas. Requiere plan de migración sin pérdida de datos.
 
 ---
 
