@@ -45,6 +45,8 @@ const cloud = useCloudStore();
 useViewerPolling();
 useTabHistory();
 watchEffect(() => document.body.classList.toggle('ro-mode', app.mode !== 'dev'));
+// The DM works on a desktop screen: the navigation becomes a side rail (see the body.dm-desk rules in app.css).
+watchEffect(() => document.body.classList.toggle('dm-desk', app.mode === 'dm'));
 
 // The admin app needs a session. Players (?view=1) skip the gate; what they can read is limited by the database policies.
 const locked = computed(() => (app.mode === 'dev' ? !cloud.session : app.mode === 'dm' ? !cloud.dmPin : false));
