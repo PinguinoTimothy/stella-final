@@ -125,7 +125,7 @@ Escritura: solo `apply_changes(expected, changes, full)`, una función atómica 
   - `is_admin()` y `dm_set_pin()` no son ejecutables por `anon` ni `PUBLIC`. Solo por `authenticated`.
   - Las políticas de `admin_state` y `party_state` usan `is_admin()`, no el email del token.
 - **Fase B, aplicada el 10/12 a las 10:15:** `anon` ya no tiene lectura de tabla sobre `items`. Solo puede leer las columnas de `VIEWER_ITEM_COLUMNS` (`src/lib/viewer.js`): sin `notes` ni `extra`. Comprobado con `set local role anon`. La vista de jugador nueva usa esa lista; la antigua falla hasta el despliegue.
-- **Pendiente de decisión:** la política `todos pueden leer` de `party_state` (para `roles=public`) expone el blob completo de la campaña si la tabla vuelve a tener datos. Hoy está vacía y la función que la leía (`fetchPartyView`) no se usa.
+- **Aplicado el 10/12 (migración `20261210_party_state_sin_lectura_publica.sql`):** se quitó la política `todos pueden leer` y el SELECT de `anon` sobre `party_state`. La tabla tenía una fila con la campaña, que era legible con la clave pública; ya no lo es (comprobado con `set local role anon`: error 42501). Nada del código la lee.
 - **Pendiente:** limitar intentos del PIN por IP en el Worker (hoy el bloqueo es global).
 - **Pendiente:** activar la protección de contraseñas filtradas en Auth (está desactivada).
 - Las funciones `translate_take` (cupo de traducción por IP y global) y la función `translate` (Edge Function, con DeepL) ya tienen límites diarios. El Worker `/api/translate` solo hace de paso y no tiene autenticación; el abuso queda acotado por esos cupos.
@@ -200,7 +200,7 @@ En la rama `fix/auditoria-fase-2`:
 1. **Desplegar `main`.** Sin esto, la vista de jugador antigua no carga los ítems. No se puede hacer desde el entorno de trabajo.
 2. **Hacer push de `fix/fases-2-3` y abrir PR a `main`.** Desde el entorno de trabajo no hay credenciales de GitHub: hay que hacerlo desde una máquina con acceso al repo.
 3. **Límite de intentos del PIN del DM por IP** en el Worker. El bloqueo actual es global. Requiere elegir el almacén de contadores (tabla en Supabase o mecanismo del Worker).
-4. **Política `todos pueden leer` de `party_state`:** decidir si se elimina. Hoy está vacía, pero si se vuelve a poblar, la campaña entera es legible con la clave anónima.
+4. ~~**Política `todos pueden leer` de `party_state`**~~ Hecho el 10/12: política y SELECT de `anon` retirados. Ver §5.
 5. **Protección de contraseñas filtradas** en Auth: activar desde el panel de Supabase.
 6. **Revisión a fondo de la fase 2:** formularios, selectores, modales y el módulo de combate (`src/components/Combat/`, `src/stores/initiative.js`, `src/stores/monsterFights.js`).
 7. **Pruebas que faltan:** interfaz, navegación y verificación en navegador en móvil y escritorio. Pruebas de permisos a nivel de base de datos, por perfil, con `set local role`.
