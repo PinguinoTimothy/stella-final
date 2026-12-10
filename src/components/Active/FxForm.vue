@@ -51,26 +51,32 @@ const targetOptions = computed(() => [
   ...app.party.map(n => ({ v: n, l: n })),
 ]);
 
-function fill(d) {
+// Fields the user typed or chose by hand. A change of caster level recalculates the duration from the spell,
+// but never overwrites these.
+const edited = reactive({ amount: false, unit: false, k: false });
+
+/** Fills duration, unit and kind from the spell. `levelChanged` = true when only the caster level moved. */
+function fill(d, levelChanged = false) {
   const k = app.S.cl[f.ci],
     cl = k ? k.cl || 1 : 1,
     p = parseDur(d.dur, cl);
+  if (!levelChanged) Object.keys(edited).forEach(key => (edited[key] = false));
   f.n = d.n;
   picked.value = d.n;
   pickedSpell.value = d;
-  f.k = kindOf(d);
+  if (!edited.k) f.k = kindOf(d);
   if (!f.tg) f.tg = selfOf(d);
   if (p && p.perm) {
-    f.unit = 'perm';
-    f.amount = '';
+    if (!edited.unit) f.unit = 'perm';
+    if (!edited.amount) f.amount = '';
     f.hint = 'Lasts until you end it (' + d.dur + ').';
   } else if (p && p.dice) {
-    f.unit = p.u;
-    f.amount = '';
+    if (!edited.unit) f.unit = p.u;
+    if (!edited.amount) f.amount = '';
     f.hint = 'Roll ' + p.dice + ' and enter the result.';
   } else if (p) {
-    f.unit = p.u;
-    f.amount = p.a;
+    if (!edited.unit) f.unit = p.u;
+    if (!edited.amount) f.amount = p.a;
     f.hint = 'Duration ' + d.dur + ' at CL ' + cl + '.';
   } else f.hint = 'Duration: ' + (d.dur || 'unknown') + '. Enter it by hand.';
 }
@@ -89,7 +95,7 @@ watch(
   () => f.ci,
   () => {
     const d = pickedSpell.value || (picked.value && spells.find(picked.value));
-    if (d) fill(d);
+    if (d) fill(d, true);
   },
 );
 
@@ -126,7 +132,7 @@ function submit() {
     </div>
 
     <div class="grid g2">
-      <select v-model="f.k" aria-label="Type">
+      <select v-model="f.k" aria-label="Type" @change="edited.k = true">
         <option value="buff">Buff</option>
         <option value="debuff">Debuff</option>
       </select>
@@ -157,8 +163,9 @@ function submit() {
         inputmode="numeric"
         placeholder="Duration"
         aria-label="Duration amount"
+        @change="edited.amount = true"
       />
-      <select v-model="f.unit" aria-label="Duration unit">
+      <select v-model="f.unit" aria-label="Duration unit" @change="edited.unit = true">
         <option value="rd">rounds</option>
         <option value="min">minutes</option>
         <option value="hr">hours</option>
