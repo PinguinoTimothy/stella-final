@@ -538,7 +538,7 @@ export async function fetchItemsUsingSpell(slug, signal) {
   return [...byId.values()].sort((a, b) => String(a.name).localeCompare(String(b.name)));
 }
 
-/** DM read: the whole campaign, if the 6-digit code is right. Otherwise { error: 'wrong' | 'locked' }. */
+/** DM read: the whole campaign, if the 4-digit code is right. Otherwise { error: 'wrong' | 'locked' }. */
 export async function dmRead(pin) {
   const r = await fetch(SB_URL + '/rest/v1/rpc/dm_read', {
     method: 'POST',
