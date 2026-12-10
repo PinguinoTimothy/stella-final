@@ -2,6 +2,7 @@
 // the custom spells of this character. Requests are paused between keystrokes; only the latest one counts.
 import { ref } from 'vue';
 import { fetchSpellCatalogPage } from '../lib/supabase';
+import { rankSpells } from '../lib/spellRank';
 import { useAppStore } from '../stores/app';
 
 const CANDIDATES = 50; // rows read from the database before ranking; `limit` is what is shown
@@ -68,15 +69,7 @@ export function useSpellSearch({ delay = 250, limit = 10 } = {}) {
       seen.add(key);
       return true;
     });
-    // 0 = exact name, 1 = name starts with the text, 2 = name contains it, 3 = matched elsewhere.
-    // Array.prototype.sort is stable, so ties keep their order (custom spells first, then by name).
-    const rank = s => {
-      const n = String(s.n).toLowerCase();
-      return n === q ? 0 : n.startsWith(q) ? 1 : n.includes(q) ? 2 : 3;
-    };
-    ranked.sort((a, b) => rank(a) - rank(b));
-
-    results.value = ranked.slice(0, limit);
+    results.value = rankSpells(ranked, term).slice(0, limit);
     done.value = true;
   }
 
