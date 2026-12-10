@@ -146,7 +146,7 @@ function addFromStats() {
   </p>
   <section v-else-if="!loading && !rows.length" class="panel item-empty">Sin coincidencias</section>
 
-  <div class="grid" style="margin-top: 12px">
+  <div class="grid mon-list" style="margin-top: 12px">
     <div v-for="m in rows" :key="m.url" class="cat-row">
       <button class="more-row cat-main" @click="openStats(m)">
         <span>

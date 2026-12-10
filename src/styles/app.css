@@ -3423,4 +3423,15 @@ h2 .n {
     margin: 0 auto;
     padding-bottom: 32px;
   }
+
+  /* Bestiario y aventuras: varias columnas en lugar de una lista estrecha */
+  body.dm-desk .mon-list,
+  body.dm-desk .adv-list {
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 8px;
+  }
+
+  body.dm-desk .mc-modal {
+    width: min(760px, 100%);
+  }
 }
