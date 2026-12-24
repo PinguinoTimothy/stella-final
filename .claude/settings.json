@@ -15,8 +15,6 @@
       "Bash(git show:*)"
     ],
     "deny": [
-      "Bash(git push:*)",
-      "Bash(git commit:*)",
       "Read(./.env)",
       "Read(./.env.*)"
     ]
