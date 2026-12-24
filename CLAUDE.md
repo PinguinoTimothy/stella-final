@@ -70,6 +70,7 @@ Dónde tocar según la tarea:
 - **Cabeceras y CSP:** `public/_headers` tiene la CSP en modo **solo informe** (`Content-Security-Policy-Report-Only`). No la pases a modo bloqueante sin revisar antes la consola del navegador.
 - **Service worker:** `vite.config.js` define la caché. Las peticiones a Supabase van siempre por red (`NetworkOnly`). Si cambias la caché, comprueba el comportamiento offline.
 - **Git:** no hagas `commit`, `push` ni crees ramas sin que el usuario lo pida.
+- **Nombres de ramas:** siempre deben tener sentido y describir el cambio (por ejemplo, `chore/configurar-impeccable`). No uses nombres aleatorios o autogenerados; si la sesión asigna uno, propón otro descriptivo antes de hacer push.
 - **Ficheros `.patch` en la raíz** (`combat-initiative-merge.patch`, `stella-cambios.patch`): son históricos. No los modifiques ni los apliques sin preguntar.
 
 ## Cosas desactualizadas en la documentación
